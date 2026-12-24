@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Enchanted library reading app: open a candlelit book and step into a photographed New York street around 1907, tapping spots to read period facts, linked to Edith Wharton's The House of Mirth.">
+<title>The House of Mirth: step inside</title>
+<style>
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+body {
+  background: radial-gradient(ellipse at 50% 20%, #3A2A1C 0%, #1A130D 55%, #0D0907 100%);
+  color: #F4EFE6;
+  font-family: system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.hidden { display: none !important; }
+
+.mote {
+  position: fixed; bottom: -10px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #FFE7A8 0%, rgba(255,231,168,0) 70%);
+  animation: drift linear infinite; opacity: 0;
+}
+@keyframes drift {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translate(30px, -110vh); opacity: 0; }
+}
+
+#library { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; text-align: center; position: relative; }
+.eyebrow { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #C9A24A; margin: 0; }
+.lamp {
+  position: absolute; top: 12%; left: 50%; width: 320px; height: 320px; margin-left: -160px;
+  background: radial-gradient(circle, rgba(255,190,90,0.35) 0%, rgba(255,190,90,0) 70%);
+  animation: flicker 3.4s ease-in-out infinite; pointer-events: none;
+}
+@keyframes flicker {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  30% { opacity: 1; transform: scale(1.03); }
+  60% { opacity: 0.85; transform: scale(0.98); }
+}
+.book-cover {
+  position: relative; width: 240px; height: 340px; margin: 28px auto 0;
+  background: linear-gradient(160deg, #5A2F22 0%, #3A1C15 100%);
+  border-radius: 4px 12px 12px 4px; border: 1px solid #C9A24A;
+  box-shadow: inset 10px 0 0 #2A140D, 0 18px 40px rgba(0,0,0,0.55);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px;
+  transition: transform 1.1s ease, opacity 1.1s ease;
+}
+.book-cover h1 { font-family: Georgia, serif; font-size: 28px; line-height: 1.2; color: #E9C97A; margin: 0; text-shadow: 0 0 12px rgba(233,201,122,0.45); }
+.book-cover p { font-family: Georgia, serif; font-style: italic; color: #C9A24A; margin: 14px 0 0; font-size: 14px; }
+.book-cover .rule { width: 60px; height: 1px; background: #C9A24A; margin: 16px 0; opacity: 0.7; }
+.book-cover.opening { transform: perspective(900px) rotateY(-70deg) scale(1.1); opacity: 0; }
+.cta {
+  margin-top: 34px; font: inherit; font-size: 16px; color: #1E1408;
+  background: linear-gradient(#EAC873, #C9A24A); border: none; border-radius: 999px;
+  padding: 14px 34px; cursor: pointer; box-shadow: 0 0 24px rgba(233,201,122,0.35);
+}
+.cta:active { transform: scale(0.98); }
+.cta:focus-visible { outline: 2px solid #F4EFE6; outline-offset: 3px; }
+.lead { color: #B9AE9E; font-size: 14px; line-height: 1.6; max-width: 300px; margin: 18px auto 0; }
+
+#street { min-height: 100vh; padding: 40px 0 32px; display: flex; flex-direction: column; animation: fadeIn 1.2s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.top { padding: 0 24px; }
+.top h2 { font-family: Georgia, serif; font-size: 26px; margin: 8px 0 6px; color: #F4EFE6; }
+.top .intro { color: #A89B8A; font-size: 14px; line-height: 1.55; margin: 0 0 16px; font-style: italic; }
+.back { background: none; border: none; color: #C9A24A; font: inherit; font-size: 14px; padding: 0; margin-bottom: 8px; cursor: pointer; }
+.viewport { position: relative; height: 480px; overflow: hidden; cursor: grab; touch-action: pan-y; border-top: 1px solid rgba(201,162,74,0.3); border-bottom: 1px solid rgba(201,162,74,0.3); }
+.viewport.dragging { cursor: grabbing; }
+.viewport::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(10,6,3,0.7) 100%);
+}
+.world { position: absolute; left: 0; top: -320px; width: 1200px; height: 960px; }
+.world img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; filter: sepia(0.3) contrast(1.05) brightness(0.95); }
+.spot {
+  position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%;
+  border: 1.5px solid #E9C97A; background: rgba(30,20,10,0.7); color: #F4EFE6;
+  font: 600 15px Georgia, serif; cursor: pointer; padding: 0;
+  box-shadow: 0 0 14px rgba(255,190,90,0.6); animation: ember 2.6s ease-in-out infinite;
+}
+@keyframes ember {
+  0%, 100% { box-shadow: 0 0 10px rgba(255,190,90,0.5); }
+  50% { box-shadow: 0 0 22px rgba(255,190,90,0.9); }
+}
+.spot:focus-visible { outline: 2px solid #F4EFE6; outline-offset: 3px; }
+.spot.active { background: #E9C97A; color: #1E1408; }
+.controls { display: flex; justify-content: space-between; padding: 16px 24px 0; }
+button.nav { width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(201,162,74,0.5); background: transparent; color: #C9A24A; font-size: 28px; line-height: 1; cursor: pointer; }
+button.nav:active { transform: scale(0.96); }
+button.nav:focus-visible { outline: 2px solid #F4EFE6; outline-offset: 3px; }
+.page {
+  margin: 20px 24px 0; padding: 20px 22px; min-height: 130px; border-radius: 4px;
+  background: linear-gradient(#F3E8CC, #E6D3A8); color: #2B2118;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+.page .eyebrow { color: #7A5A22; }
+.page h3 { font-family: Georgia, serif; font-size: 20px; margin: 6px 0 10px; color: #2B2118; }
+.page p { font-family: Georgia, serif; font-size: 15px; line-height: 1.65; margin: 0; min-height: 3.3em; }
+.caret::after { content: "|"; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.note { font-size: 12px; color: #7D7264; margin: 16px 24px 0; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mote, .lamp, .spot, .caret::after, #street { animation: none !important; }
+  .book-cover { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<section id="library" aria-labelledby="book-title">
+  <div class="lamp" aria-hidden="true"></div>
+  <p class="eyebrow">The enchanted library</p>
+  <div class="book-cover" id="cover">
+    <h1 id="book-title">The House of Mirth</h1>
+    <div class="rule"></div>
+    <p>Edith Wharton</p>
+  </div>
+  <button class="cta" id="open">Open the book</button>
+  <p class="lead">Step inside the New York of 1907, where every photograph holds a story.</p>
+</section>
+
+<section id="street" class="hidden" aria-labelledby="street-title">
+  <header class="top">
+    <button class="back" id="back">&larr; Back to the library</button>
+    <p class="eyebrow">New York, around 1907</p>
+    <h2 id="street-title">The street</h2>
+    <p class="intro">Drag the street or use the arrows, then tap a glowing spot.</p>
+  </header>
+
+  <div class="viewport" id="vp">
+    <div class="world" id="world">
+      <img src="street.jpg" alt="Panoramic view of a busy New York street around 1907, with a domed corner building, large billboards, electric trolleys and horse-drawn carriages among pedestrians" draggable="false">
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav" id="left" aria-label="Move left">&lsaquo;</button>
+    <button class="nav" id="right" aria-label="Move right">&rsaquo;</button>
+  </div>
+
+  <section class="page" aria-live="polite" aria-atomic="true">
+    <p class="eyebrow">Tap a spot</p>
+    <h3 id="ftitle">The street</h3>
+    <p id="ftext"></p>
+  </section>
+
+  <p class="note">Photograph: Library of Congress, Prints and Photographs Division. Rights advisory: no known restrictions on publication. The exact location of this view is not yet confirmed.</p>
+</section>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduce) {
+    for (var m = 0; m < 26; m++) {
+      var d = document.createElement('span');
+      d.className = 'mote';
+      var size = 3 + Math.random() * 5;
+      d.style.width = size + 'px';
+      d.style.height = size + 'px';
+      d.style.left = (Math.random() * 100) + 'vw';
+      d.style.animationDuration = (9 + Math.random() * 9) + 's';
+      d.style.animationDelay = (-Math.random() * 14) + 's';
+      document.body.appendChild(d);
+    }
+  }
+
+  var library = document.getElementById('library');
+  var street = document.getElementById('street');
+  var cover = document.getElementById('cover');
+  document.getElementById('open').addEventListener('click', function () {
+    cover.classList.add('opening');
+    setTimeout(function () {
+      library.classList.add('hidden');
+      street.classList.remove('hidden');
+      window.scrollTo(0, 0);
+      var t = document.getElementById('street-title');
+      t.setAttribute('tabindex', '-1');
+      t.focus();
+    }, reduce ? 0 : 900);
+  });
+  document.getElementById('back').addEventListener('click', function () {
+    street.classList.add('hidden');
+    cover.classList.remove('opening');
+    library.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  var world = document.getElementById('world');
+  var W = 1200;
+  var pos = 0;
+  var spots = [
+    { x: 25, y: 30, title: 'The domed corner building', text: 'Buildings like this one were designed in the ornate Beaux-Arts style, which made the growing city look grand and settled.' },
+    { x: 37, y: 46, title: 'Uneeda Biscuit', text: 'Uneeda Biscuit was sold by the National Biscuit Company and advertised heavily, with painted signs like this one spread across city streets.' },
+    { x: 65, y: 47, title: 'Cigar advertising', text: 'Painted and pasted signs for cigars, whiskey and other goods covered the walls of the period, turning busy streets into billboards.' },
+    { x: 70, y: 72, title: 'The electric trolley', text: 'Electric trolleys ran on steel tracks set into the road. They carried large numbers of people across the city every day.' },
+    { x: 34, y: 76, title: 'Horse and carriage', text: 'Horse-drawn carriages were still common in 1907, sharing the road with trolleys and the first motor cars.' }
+  ];
+  var ftitle = document.getElementById('ftitle');
+  var ftext = document.getElementById('ftext');
+  var buttons = [];
+  var timer = null;
+
+  function typeText(el, text) {
+    clearInterval(timer);
+    if (reduce) { el.textContent = text; return; }
+    el.textContent = '';
+    el.classList.add('caret');
+    var i = 0;
+    timer = setInterval(function () {
+      el.textContent = text.slice(0, ++i);
+      if (i >= text.length) { clearInterval(timer); el.classList.remove('caret'); }
+    }, 18);
+  }
+
+  spots.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.className = 'spot';
+    b.style.left = s.x + '%';
+    b.style.top = s.y + '%';
+    b.setAttribute('aria-label', s.title);
+    b.textContent = String(i + 1);
+    b.addEventListener('click', function () {
+      buttons.forEach(function (o) { o.classList.remove('active'); });
+      b.classList.add('active');
+      ftitle.textContent = s.title;
+      typeText(ftext, s.text);
+    });
+    world.appendChild(b);
+    buttons.push(b);
+  });
+
+  var vp = document.getElementById('vp');
+  function maxPos() { return Math.max(0, W - vp.clientWidth); }
+  function apply() { world.style.transform = 'translateX(' + (-pos) + 'px)'; }
+  function go(d) { pos = Math.min(maxPos(), Math.max(0, pos + d)); apply(); }
+  document.getElementById('left').addEventListener('click', function () { go(-250); });
+  document.getElementById('right').addEventListener('click', function () { go(250); });
+
+  var drag = null;
+  vp.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, p: pos };
+    vp.setPointerCapture(e.pointerId);
+    vp.classList.add('dragging');
+  });
+  vp.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    pos = Math.min(maxPos(), Math.max(0, drag.p - (e.clientX - drag.x)));
+    apply();
+  });
+  function endDrag() { drag = null; vp.classList.remove('dragging'); }
+  vp.addEventListener('pointerup', endDrag);
+  vp.addEventListener('pointercancel', endDrag);
+})();
+</script>
+</body>
+</html>
