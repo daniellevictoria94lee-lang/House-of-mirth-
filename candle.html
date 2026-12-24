@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140E09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Grand library reading app: a candlelit hall of bookshelves where you take a golden key from The House of Mirth and step into a photographed New York street around 1907, tapping spots to read period facts.">
+<title>The House of Mirth: the grand library</title>
+<style>
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+body { background: #140E09; color: #F4EFE6; font-family: system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+.hidden { display: none !important; }
+
+.mote { position: fixed; bottom: -10px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #FFE7A8 0%, rgba(255,231,168,0) 70%); animation: drift linear infinite; opacity: 0; z-index: 5; }
+@keyframes drift { 0% { transform: translate(0,0); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translate(30px,-110vh); opacity: 0; } }
+
+/* Library hall */
+#library { min-height: 100vh; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 28px 0 40px; background: radial-gradient(ellipse at 50% 0%, #3A2716 0%, #1E1409 45%, #0D0907 100%); }
+.window { position: relative; width: 300px; height: 180px; margin-top: 8px; border-radius: 150px 150px 6px 6px; border: 3px solid #6B4A1E; overflow: hidden; background: linear-gradient(#1F3A5A, #3B5C6E 55%, #C9A24A 100%); box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 0 40px rgba(233,201,122,0.15); }
+.window::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(20,14,9,0.85) 46px 50px), repeating-linear-gradient(0deg, transparent 0 46px, rgba(20,14,9,0.85) 46px 50px); }
+.window::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(233,201,122,0.35), transparent 60%); }
+.beam { position: absolute; top: 0; left: 50%; width: 260px; height: 520px; margin-left: -130px; background: linear-gradient(rgba(255,231,168,0.14), rgba(255,231,168,0)); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); pointer-events: none; transform-origin: 50% 0; animation: sweep 9s ease-in-out infinite alternate; }
+@keyframes sweep { from { transform: rotate(-9deg); opacity: 0.7; } to { transform: rotate(9deg); opacity: 1; } }
+.chandelier { position: relative; width: 240px; height: 110px; margin-top: 6px; }
+.chain { position: absolute; left: 50%; top: 0; width: 2px; height: 36px; margin-left: -1px; background: #6B4A1E; }
+.ring { position: absolute; left: 0; right: 0; top: 36px; height: 14px; border-radius: 50%; border: 3px solid #C9A24A; border-top-color: transparent; }
+.candle { position: absolute; top: 54px; width: 10px; height: 22px; background: #F4EFE6; border-radius: 2px; }
+.flame { position: absolute; top: 40px; width: 10px; height: 16px; margin-left: -5px; border-radius: 50% 50% 40% 40%; background: radial-gradient(#FFF6D0, #FFB84D 60%, rgba(255,140,40,0)); animation: flicker 2.6s ease-in-out infinite; }
+.halo { position: absolute; top: 40px; width: 90px; height: 90px; margin-left: -45px; left: 50%; border-radius: 50%; background: radial-gradient(circle, rgba(255,190,90,0.4), rgba(255,190,90,0)); animation: flicker 3.4s ease-in-out infinite; }
+@keyframes flicker { 0%,100% { opacity: 0.75; transform: scale(1); } 40% { opacity: 1; transform: scale(1.06); } 70% { opacity: 0.85; transform: scale(0.97); } }
+
+.wall { width: 100%; padding: 0 14px; margin-top: 14px; }
+.shelf { position: relative; height: 92px; display: flex; align-items: flex-end; gap: 3px; padding: 0 6px; border-bottom: 6px solid #5A3A1A; background: linear-gradient(#24160C, #17100A); box-shadow: inset 0 -10px 14px rgba(0,0,0,0.35); }
+.spine { flex: 0 0 auto; border-radius: 2px 2px 0 0; border-top: 3px solid #C9A24A; border-bottom: 2px solid #C9A24A; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+.spine span { writing-mode: vertical-rl; font: 12px Georgia, serif; color: #E9C97A; letter-spacing: 0.06em; white-space: nowrap; }
+.spine:hover { transform: translateY(-6px); box-shadow: 0 0 16px rgba(255,190,90,0.55); }
+
+/* Reading table with the key and the book */
+.table-scene { position: relative; width: 100%; margin-top: 16px; display: flex; flex-direction: column; align-items: center; }
+.glow-table { position: absolute; top: 0; left: 50%; width: 360px; height: 360px; margin-left: -180px; background: radial-gradient(circle, rgba(255,190,90,0.25), rgba(255,190,90,0) 65%); pointer-events: none; animation: flicker 4s ease-in-out infinite; }
+.eyebrow { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #C9A24A; margin: 0; text-align: center; }
+.key-wrap { position: relative; width: 260px; height: 120px; margin-top: 10px; display: flex; align-items: center; justify-content: center; }
+.key { width: 220px; height: auto; filter: drop-shadow(0 0 12px rgba(255,200,110,0.9)) drop-shadow(0 0 28px rgba(255,190,90,0.45)); animation: keyFloat 3.6s ease-in-out infinite; transition: transform 0.9s ease, opacity 0.9s ease; }
+@keyframes keyFloat { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
+.key.taken { transform: scale(1.6) translateY(-20px); opacity: 0; }
+.spark { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #FFF3C4; box-shadow: 0 0 8px #FFE08A; animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1); } }
+.book-cover { position: relative; width: 240px; height: 300px; margin: 6px auto 0; background: linear-gradient(160deg, #5A2F22 0%, #3A1C15 100%); border-radius: 4px 12px 12px 4px; border: 1px solid #C9A24A; box-shadow: inset 10px 0 0 #2A140D, 0 18px 40px rgba(0,0,0,0.55); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; transition: transform 1.1s ease, opacity 1.1s ease; }
+.book-cover:hover { transform: perspective(900px) rotateY(-6deg) translateY(-4px); }
+.book-cover h1 { font-family: Georgia, serif; font-size: 28px; line-height: 1.2; color: #E9C97A; margin: 0; text-shadow: 0 0 12px rgba(233,201,122,0.45); }
+.book-cover p { font-family: Georgia, serif; font-style: italic; color: #C9A24A; margin: 14px 0 0; font-size: 14px; }
+.book-cover .rule { width: 60px; height: 1px; background: #C9A24A; margin: 16px 0; opacity: 0.7; }
+.book-cover.opening { transform: perspective(900px) rotateY(-70deg) scale(1.1); opacity: 0; }
+.cta { margin-top: 22px; font: inherit; font-size: 16px; color: #1E1408; background: linear-gradient(#EAC873, #C9A24A); border: none; border-radius: 999px; padding: 14px 34px; cursor: pointer; box-shadow: 0 0 24px rgba(233,201,122,0.35); }
+.cta:active { transform: scale(0.98); }
+.cta:focus-visible { outline: 2px solid #F4EFE6; outline-offset: 3px; }
+.lead { color: #B9AE9E; font-size: 14px; line-height: 1.6; max-width: 300px; margin: 16px auto 0; text-align: center; }
+#flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 20; background: radial-gradient(circle at 50% 45%, rgba(255,240,190,0.95), rgba(255,200,110,0.4) 40%, rgba(0,0,0,0) 75%); }
+#flash.go { animation: flashIn 1.1s ease both; }
+@keyframes flashIn { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+#sound { position: absolute; top: 16px; right: 16px; z-index: 6; background: rgba(20,14,9,0.7); color: #E9C97A; border: 1px solid rgba(201,162,74,0.5); border-radius: 999px; padding: 8px 14px; font: 13px system-ui, sans-serif; cursor: pointer; }
+
+/* Street */
+#street { min-height: 100vh; padding: 40px 0 32px; display: flex; flex-direction: column; animation: fadeIn 1.2s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.top { padding: 0 24px; }
+.top h2 { font-family: Georgia, serif; font-size: 26px; margin: 8px 0 6px; color: #F4EFE6; }
+.top .intro { color: #A89B8A; font-size: 14px; line-height: 1.55; margin: 0 0 16px; font-style: italic; }
+.back { background: none; border: none; color: #C9A24A; font: inherit; font-size: 14px; padding: 0; margin-bottom: 8px; cursor: pointer; }
+.viewport { position: relative; height: 480px; overflow: hidden; cursor: grab; touch-action: pan-y; border-top: 1px solid rgba(201,162,74,0.3); border-bottom: 1px solid rgba(201,162,74,0.3); }
+.viewport.dragging { cursor: grabbing; }
+.viewport::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(10,6,3,0.7) 100%); }
+.world { position: absolute; left: 0; top: -320px; width: 1200px; height: 960px; }
+.world img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; filter: sepia(0.3) contrast(1.05) brightness(0.95); }
+.spot { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 1.5px solid #E9C97A; background: rgba(30,20,10,0.7); color: #F4EFE6; font: 600 15px Georgia, serif; cursor: pointer; padding: 0; box-shadow: 0 0 14px rgba(255,190,90,0.6); animation: ember 2.6s ease-in-out infinite; }
+@keyframes ember { 0%,100% { box-shadow: 0 0 10px rgba(255,190,90,0.5); } 50% { box-shadow: 0 0 22px rgba(255,190,90,0.9); } }
+.spot:focus-visible { outline: 2px solid #F4EFE6; outline-offset: 3px; }
+.spot.active { background: #E9C97A; color: #1E1408; }
+.controls { display: flex; justify-content: space-between; padding: 16px 24px 0; }
+button.nav { width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(201,162,74,0.5); background: transparent; color: #C9A24A; font-size: 28px; line-height: 1; cursor: pointer; }
+button.nav:active { transform: scale(0.96); }
+button.nav:focus-visible { outline: 2px solid #F4EFE6; outline-offset: 3px; }
+.page { margin: 20px 24px 0; padding: 20px 22px; min-height: 130px; border-radius: 4px; background: linear-gradient(#F3E8CC, #E6D3A8); color: #2B2118; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+.page .eyebrow { color: #7A5A22; text-align: left; }
+.page h3 { font-family: Georgia, serif; font-size: 20px; margin: 6px 0 10px; color: #2B2118; }
+.page p { font-family: Georgia, serif; font-size: 15px; line-height: 1.65; margin: 0; min-height: 3.3em; }
+.caret::after { content: "|"; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.note { font-size: 12px; color: #7D7264; margin: 16px 24px 0; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) { .mote, .halo, .flame, .glow-table, .spot, .caret::after, .key, .spark, .beam, #street, #flash.go { animation: none !important; } .book-cover, .key { transition: none; } }
+#reader { min-height: 100vh; padding: 40px 24px 32px; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 0%, #3A2716 0%, #1E1409 45%, #0D0907 100%); }
+#reader h2 { font-family: Georgia, serif; font-size: 24px; margin: 8px 0 16px; }
+.rpage { background: linear-gradient(#F3E8CC, #E6D3A8); color: #2B2118; border-radius: 4px; padding: 24px 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); min-height: 360px; }
+.rpage p { font-family: Georgia, serif; font-size: 16px; line-height: 1.7; margin: 0 0 14px; }
+.rnav { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 8px; }
+.rnav button { font: inherit; font-size: 15px; background: transparent; color: #E9C97A; border: 1px solid rgba(201,162,74,0.5); border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+.rnav button:disabled { opacity: 0.4; cursor: default; }
+.credit { font-size: 12px; color: #7D7264; margin-top: 16px; line-height: 1.5; }
+.cta.ghost { background: transparent; color: #E9C97A; border: 1px solid rgba(201,162,74,0.6); box-shadow: none; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<section id="library" aria-labelledby="book-title">
+  <div class="beam" aria-hidden="true"></div>
+  <div class="window" aria-hidden="true"></div>
+  <div class="chandelier" aria-hidden="true">
+    <div class="chain"></div>
+    <div class="ring"></div>
+    <div class="halo"></div>
+    <div class="candle" style="left:18px"></div><div class="flame" style="left:23px"></div>
+    <div class="candle" style="left:72px"></div><div class="flame" style="left:77px"></div>
+    <div class="candle" style="left:117px"></div><div class="flame" style="left:122px"></div>
+    <div class="candle" style="left:162px"></div><div class="flame" style="left:167px"></div>
+    <div class="candle" style="left:212px"></div><div class="flame" style="left:217px"></div>
+  </div>
+  <button id="sound" aria-pressed="false">Candle sound: off</button>
+  <div id="flash" aria-hidden="true"></div>
+
+  <div class="wall" id="wall" aria-hidden="true"></div>
+
+  <div class="table-scene">
+    <div class="glow-table" aria-hidden="true"></div>
+    <p class="eyebrow">The grand library</p>
+    <div class="key-wrap" aria-hidden="true">
+      <span class="spark" style="left:20px;top:30px;animation-delay:0s"></span>
+      <span class="spark" style="left:200px;top:20px;animation-delay:0.8s"></span>
+      <span class="spark" style="left:60px;top:90px;animation-delay:1.6s"></span>
+      <span class="spark" style="left:215px;top:80px;animation-delay:1.2s"></span>
+      <svg id="key" class="key" viewBox="0 0 220 90" role="img" aria-label="A golden key">
+        <defs>
+          <linearGradient id="kg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FFF1B8"/>
+            <stop offset="0.45" stop-color="#E9C97A"/>
+            <stop offset="1" stop-color="#8A6A2A"/>
+          </linearGradient>
+        </defs>
+        <circle cx="40" cy="45" r="28" fill="none" stroke="url(#kg)" stroke-width="10"/>
+        <circle cx="40" cy="45" r="12" fill="none" stroke="url(#kg)" stroke-width="4"/>
+        <circle cx="40" cy="45" r="5" fill="#B33A3A"/>
+        <rect x="66" y="40" width="130" height="10" rx="3" fill="url(#kg)"/>
+        <circle cx="120" cy="45" r="7" fill="none" stroke="url(#kg)" stroke-width="3"/>
+        <rect x="166" y="50" width="10" height="16" rx="2" fill="url(#kg)"/>
+        <rect x="184" y="50" width="10" height="24" rx="2" fill="url(#kg)"/>
+      </svg>
+    </div>
+    <div class="book-cover" id="cover">
+      <h1 id="book-title">The House of Mirth</h1>
+      <div class="rule"></div>
+      <p>Edith Wharton</p>
+    </div>
+    <button class="cta" id="open">Take the key</button>
+    <button class="cta ghost" id="readBtn">Read the first pages</button>
+    <p class="lead">Take the key to step inside the New York of 1907, where every photograph holds a story.</p>
+  </div>
+</section>
+
+<section id="street" class="hidden" aria-labelledby="street-title">
+  <header class="top">
+    <button class="back" id="back">&larr; Back to the library</button>
+    <p class="eyebrow" style="text-align:left">New York, around 1907</p>
+    <h2 id="street-title">The street</h2>
+    <p class="intro">Drag the street or use the arrows, then tap a glowing spot.</p>
+  </header>
+
+  <div class="viewport" id="vp">
+    <div class="world" id="world">
+      <img src="street.jpg" alt="Panoramic view of a busy New York street around 1907, with a domed corner building, large billboards, electric trolleys and horse-drawn carriages among pedestrians" draggable="false">
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav" id="left" aria-label="Move left">&lsaquo;</button>
+    <button class="nav" id="right" aria-label="Move right">&rsaquo;</button>
+  </div>
+
+  <section class="page" aria-live="polite" aria-atomic="true">
+    <p class="eyebrow">Tap a spot</p>
+    <h3 id="ftitle">The street</h3>
+    <p id="ftext"></p>
+  </section>
+
+  <p class="note">Photograph: Library of Congress, Prints and Photographs Division. Rights advisory: no known restrictions on publication. The exact location of this view is not yet confirmed.</p>
+</section>
+
+<section id="reader" class="hidden" aria-labelledby="reader-title">
+  <button class="back" id="rBack">&larr; Back to the library</button>
+  <p class="eyebrow" style="text-align:left">Book One, Chapter 1</p>
+  <h2 id="reader-title">The House of Mirth</h2>
+  <div class="rpage" id="rpage">
+    <div class="rp" data-p="1">
+      <p>Selden paused in surprise. In the afternoon rush of the Grand Central Station his eyes had been refreshed by the sight of Miss Lily Bart.</p>
+      <p>It was a Monday in early September, and he was returning to his work from a hurried dip into the country; but what was Miss Bart doing in town at that season? If she had appeared to be catching a train, he might have inferred that he had come on her in the act of transition between one and another of the country houses which disputed her presence after the close of the Newport season; but her desultory air perplexed him. She stood apart from the crowd, letting it drift by her to the platform or the street, and wearing an air of irresolution which might, as he surmised, be the mask of a very definite purpose. It struck him at once that she was waiting for some one, but he hardly knew why the idea arrested him. There was nothing new about Lily Bart, yet he could never see her without a faint movement of interest: it was characteristic of her that she always roused speculation, that her simplest acts seemed the result of far-reaching intentions.</p>
+      <p>An impulse of curiosity made him turn out of his direct line to the door, and stroll past her. He knew that if she did not wish to be seen she would contrive to elude him; and it amused him to think of putting her skill to the test.</p>
+    </div>
+    <div class="rp hidden" data-p="2">
+      <p>“Mr. Selden—what good luck!”</p>
+      <p>She came forward smiling, eager almost, in her resolve to intercept him. One or two persons, in brushing past them, lingered to look; for Miss Bart was a figure to arrest even the suburban traveller rushing to his last train.</p>
+      <p>Selden had never seen her more radiant. Her vivid head, relieved against the dull tints of the crowd, made her more conspicuous than in a ball-room, and under her dark hat and veil she regained the girlish smoothness, the purity of tint, that she was beginning to lose after eleven years of late hours and indefatigable dancing. Was it really eleven years, Selden found himself wondering, and had she indeed reached the nine-and-twentieth birthday with which her rivals credited her?</p>
+      <p>“What luck!” she repeated. “How nice of you to come to my rescue!”</p>
+      <p>He responded joyfully that to do so was his mission in life, and asked what form the rescue was to take.</p>
+    </div>
+    <div class="rp hidden" data-p="3">
+      <p>“Oh, almost any—even to sitting on a bench and talking to me. One sits out a cotillion—why not sit out a train? It isn’t a bit hotter here than in Mrs. Van Osburgh’s conservatory—and some of the women are not a bit uglier.” She broke off, laughing, to explain that she had come up to town from Tuxedo, on her way to the Gus Trenors’ at Bellomont, and had missed the three-fifteen train to Rhinebeck. “And there isn’t another till half-past five.” She consulted the little jewelled watch among her laces. “Just two hours to wait. And I don’t know what to do with myself.”</p>
+      <p>He declared himself entirely at her disposal: the adventure struck him as diverting. As a spectator, he had always enjoyed Lily Bart; and his course lay so far out of her orbit that it amused him to be drawn for a moment into the sudden intimacy which her proposal implied.</p>
+      <p>“Shall we go over to Sherry’s for a cup of tea?”</p>
+    </div>
+  </div>
+  <div class="rnav">
+    <button id="rPrev">&lsaquo; Previous</button>
+    <span id="rCount" style="color:#A89B8A;font-size:14px">Page 1 of 3</span>
+    <button id="rNext">Next &rsaquo;</button>
+  </div>
+  <p class="credit">Text: Edith Wharton, The House of Mirth (1905), from Project Gutenberg. Public domain. Opening pages of Chapter 1 only.</p>
+</section>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduce) {
+    for (var m = 0; m < 26; m++) {
+      var d = document.createElement('span');
+      d.className = 'mote';
+      var size = 3 + Math.random() * 5;
+      d.style.width = size + 'px';
+      d.style.height = size + 'px';
+      d.style.left = (Math.random() * 100) + 'vw';
+      d.style.animationDuration = (9 + Math.random() * 9) + 's';
+      d.style.animationDelay = (-Math.random() * 14) + 's';
+      document.body.appendChild(d);
+    }
+  }
+
+  var wall = document.getElementById('wall');
+  var leathers = ['#5A2F22', '#1F3A2E', '#2E2A4A', '#6B4A1E', '#3D1F1F', '#22303F', '#4A3A2A', '#2F4A3F'];
+  var titles = ['Dracula', 'Jane Eyre', 'Frankenstein', 'Pride and Prejudice', 'Middlemarch', 'Great Expectations', 'Moby-Dick', 'Dubliners', 'Walden', 'Little Women', 'Wuthering Heights', 'The Time Machine'];
+  var seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var r = 0; r < 3; r++) {
+    var row = document.createElement('div');
+    row.className = 'shelf';
+    var used = 0;
+    while (used < 360) {
+      var w = 16 + Math.floor(rnd() * 14);
+      var h = 56 + Math.floor(rnd() * 32);
+      var sp = document.createElement('div');
+      sp.className = 'spine';
+      sp.style.width = w + 'px';
+      sp.style.height = h + 'px';
+      sp.style.background = leathers[Math.floor(rnd() * leathers.length)];
+      if (h > 74 && w > 22) {
+        var lbl = document.createElement('span');
+        lbl.textContent = titles[Math.floor(rnd() * titles.length)];
+        sp.appendChild(lbl);
+      }
+      row.appendChild(sp);
+      used += w + 3;
+    }
+    wall.appendChild(row);
+  }
+
+  var library = document.getElementById('library');
+  var street = document.getElementById('street');
+  var cover = document.getElementById('cover');
+  var key = document.getElementById('key');
+  var flash = document.getElementById('flash');
+  document.getElementById('open').addEventListener('click', function () {
+    key.classList.add('taken');
+    flash.classList.remove('go');
+    void flash.offsetWidth;
+    if (!reduce) flash.classList.add('go');
+    cover.classList.add('opening');
+    setTimeout(function () {
+      library.classList.add('hidden');
+      street.classList.remove('hidden');
+      window.scrollTo(0, 0);
+      var t = document.getElementById('street-title');
+      t.setAttribute('tabindex', '-1');
+      t.focus();
+    }, reduce ? 0 : 900);
+  });
+  document.getElementById('back').addEventListener('click', function () {
+    street.classList.add('hidden');
+    cover.classList.remove('opening');
+    key.classList.remove('taken');
+    library.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  var world = document.getElementById('world');
+  var W = 1200;
+  var pos = 0;
+  var spots = [
+    { x: 25, y: 30, title: 'The domed corner building', text: 'Buildings like this one were designed in the ornate Beaux-Arts style, which made the growing city look grand and settled.' },
+    { x: 37, y: 46, title: 'Uneeda Biscuit', text: 'Uneeda Biscuit was sold by the National Biscuit Company and advertised heavily, with painted signs like this one spread across city streets.' },
+    { x: 65, y: 47, title: 'Cigar advertising', text: 'Painted and pasted signs for cigars, whiskey and other goods covered the walls of the period, turning busy streets into billboards.' },
+    { x: 70, y: 72, title: 'The electric trolley', text: 'Electric trolleys ran on steel tracks set into the road. They carried large numbers of people across the city every day.' },
+    { x: 34, y: 76, title: 'Horse and carriage', text: 'Horse-drawn carriages were still common in 1907, sharing the road with trolleys and the first motor cars.' }
+  ];
+  var ftitle = document.getElementById('ftitle');
+  var ftext = document.getElementById('ftext');
+  var buttons = [];
+  var timer = null;
+
+  function typeText(el, text) {
+    clearInterval(timer);
+    if (reduce) { el.textContent = text; return; }
+    el.textContent = '';
+    el.classList.add('caret');
+    var i = 0;
+    timer = setInterval(function () {
+      el.textContent = text.slice(0, ++i);
+      if (i >= text.length) { clearInterval(timer); el.classList.remove('caret'); }
+    }, 18);
+  }
+
+  spots.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.className = 'spot';
+    b.style.left = s.x + '%';
+    b.style.top = s.y + '%';
+    b.setAttribute('aria-label', s.title);
+    b.textContent = String(i + 1);
+    b.addEventListener('click', function () {
+      buttons.forEach(function (o) { o.classList.remove('active'); });
+      b.classList.add('active');
+      ftitle.textContent = s.title;
+      typeText(ftext, s.text);
+    });
+    world.appendChild(b);
+    buttons.push(b);
+  });
+
+  var vp = document.getElementById('vp');
+  function maxPos() { return Math.max(0, W - vp.clientWidth); }
+  function apply() { world.style.transform = 'translateX(' + (-pos) + 'px)'; }
+  function go(d) { pos = Math.min(maxPos(), Math.max(0, pos + d)); apply(); }
+  document.getElementById('left').addEventListener('click', function () { go(-250); });
+  document.getElementById('right').addEventListener('click', function () { go(250); });
+
+  var drag = null;
+  vp.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, p: pos };
+    vp.setPointerCapture(e.pointerId);
+    vp.classList.add('dragging');
+  });
+  vp.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    pos = Math.min(maxPos(), Math.max(0, drag.p - (e.clientX - drag.x)));
+    apply();
+  });
+  function endDrag() { drag = null; vp.classList.remove('dragging'); }
+  vp.addEventListener('pointerup', endDrag);
+  vp.addEventListener('pointercancel', endDrag);
+
+  var btn = document.getElementById('sound');
+  var ctx = null, sTimer = null;
+  function crackle() {
+    var len = Math.floor(ctx.sampleRate * 0.05);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    var g = ctx.createGain();
+    g.gain.value = 0.12 + Math.random() * 0.12;
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.start();
+  }
+  function schedule() { crackle(); sTimer = setTimeout(schedule, 120 + Math.random() * 700); }
+  btn.addEventListener('click', function () {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (sTimer) {
+      clearTimeout(sTimer);
+      sTimer = null;
+      btn.textContent = 'Candle sound: off';
+      btn.setAttribute('aria-pressed', 'false');
+    } else {
+      if (ctx.state === 'suspended') ctx.resume();
+      btn.textContent = 'Candle sound: on';
+      btn.setAttribute('aria-pressed', 'true');
+      schedule();
+    }
+  });
+})();
+(function () {
+  var pages = document.querySelectorAll('#rpage .rp');
+  var idx = 0;
+  var prev = document.getElementById('rPrev');
+  var next = document.getElementById('rNext');
+  var count = document.getElementById('rCount');
+  var reader = document.getElementById('reader');
+  var libraryEl = document.getElementById('library');
+  function show() {
+    pages.forEach(function (p, i) { p.classList.toggle('hidden', i !== idx); });
+    count.textContent = 'Page ' + (idx + 1) + ' of ' + pages.length;
+    prev.disabled = idx === 0;
+    next.disabled = idx === pages.length - 1;
+    window.scrollTo(0, 0);
+  }
+  prev.addEventListener('click', function () { if (idx > 0) { idx--; show(); } });
+  next.addEventListener('click', function () { if (idx < pages.length - 1) { idx++; show(); } });
+  document.getElementById('readBtn').addEventListener('click', function () {
+    libraryEl.classList.add('hidden');
+    reader.classList.remove('hidden');
+    idx = 0;
+    show();
+  });
+  document.getElementById('rBack').addEventListener('click', function () {
+    reader.classList.add('hidden');
+    libraryEl.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+  show();
+})();
+</script>
+</body>
+</html>
